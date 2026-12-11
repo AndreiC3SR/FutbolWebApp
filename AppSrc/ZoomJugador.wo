@@ -33,7 +33,7 @@ Object oZoomJugador is a cWebView
     End_Object 
 
     Object ojugador_DD is a cjugadorDataDictionary
-        Set DDO_Server To oequipo_DD
+        Set DDO_Server to oequipo_DD
     End_Object 
     
     Object oposicion_DD is a cposicionDataDictionary

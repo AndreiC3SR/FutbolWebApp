@@ -9,6 +9,7 @@ Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
 Use ZoomJugador.wo
+Use cWebForm.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -26,15 +27,105 @@ Object oSelectJugador is a cWebView
     End_Object 
 
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server To oliga_DD
-    End_Object 
+        Set DDO_Server to oliga_DD
+    
+        Property Integer piFiltroLiga 0
+    
+        Procedure OnConstrain
+            Integer iLigaID
+    
+            Forward Send OnConstrain
+    
+            Get piFiltroLiga to iLigaID
+    
+            If (iLigaID > 0) Begin
+                Constrain equipo.LigaID EQ iLigaID
+            End
+        End_Procedure
+    
+    End_Object
 
     Object ojugador_DD is a cjugadorDataDictionary
-        Set DDO_Server To oequipo_DD
-    End_Object 
+        Set DDO_Server to oequipo_DD
+    
+        Property String psFiltroNacionalidad ""
+        Property Integer piFiltroEquipo 0
+    
+        Procedure OnConstrain
+            String sNacionalidad
+            Integer iEquipoID
+        
+            Forward Send OnConstrain
+        
+            Get psFiltroNacionalidad to sNacionalidad
+            Get piFiltroEquipo to iEquipoID
+        
+            If (sNacionalidad <> "") Begin
+                Constrain jugador.Nacionalidad EQ sNacionalidad
+            End
+        
+            If (iEquipoID > 0) Begin
+                Constrain jugador.EquipoID EQ iEquipoID
+            End
+        End_Procedure
+    
+    End_Object
 
     Set Main_DD To ojugador_DD
-    Set Server  To ojugador_DD
+    Set Server  to ojugador_DD
+    
+    Object oFiltroNacionalidad is a cWebForm
+        Set psLabel to "Nacionalidad"
+        Set psPlaceHolder to "ESP, ITA..."
+        Set piColumnSpan to 4
+        Set pbServerOnChange to True
+    
+        Procedure OnChange String sNewValue String sOldValue
+    
+            Set psFiltroNacionalidad of ojugador_DD to sNewValue
+    
+            Send Rebuild_Constraints of ojugador_DD
+            Send RefreshListFromDD of oList
+    
+        End_Procedure
+    End_Object
+    
+    Object oFiltroEquipo is a cWebForm
+        Set psLabel to "Equipo"
+        Set psPlaceHolder to "ID del equipo"
+        Set piColumnSpan to 4
+        Set pbServerOnChange to True
+    
+        Procedure OnChange String sNewValue String sOldValue
+            Integer iEquipoID
+    
+            Move sNewValue to iEquipoID
+    
+            Set piFiltroEquipo of ojugador_DD to iEquipoID
+    
+            Send Rebuild_Constraints of ojugador_DD
+            Send RefreshListFromDD of oList
+        End_Procedure
+    End_Object
+    
+    Object oFiltroLiga is a cWebForm
+        Set psLabel to "Liga"
+        Set psPlaceHolder to "ID de la liga"
+        Set piColumnSpan to 4
+        Set pbServerOnChange to True
+    
+        Procedure OnChange String sNewValue String sOldValue
+            Integer iLigaID
+    
+            Move sNewValue to iLigaID
+    
+            Set piFiltroLiga of oequipo_DD to iLigaID
+    
+            Send Rebuild_Constraints of oequipo_DD
+            Send Rebuild_Constraints of ojugador_DD
+            Send RefreshListFromDD of oList
+        End_Procedure
+    End_Object
 
 
     Object oList is a cWebList
