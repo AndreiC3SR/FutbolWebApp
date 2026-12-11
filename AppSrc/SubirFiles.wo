@@ -1,0 +1,83 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebForm.pkg 
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir archivos PDF"
+    Set piColumnCount to 12
+    Set piMaxWidth to 1024
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        Object oGrupoBlanco is a cWebGroup
+            Set psCaption to "Carpeta Blanco"
+            Set piColumnIndex to 0
+            Set piColumnSpan to 6
+            Set piColumnCount to 12
+            
+            Object oSubirBlanco is a cWebFileUploadButton
+                Set psCaption to "Seleccionar PDF"
+                Set piColumnSpan to 12
+                Set psAccept to ".pdf,application/pdf"
+                Set phoDropZone to oGrupoBlanco
+                Set pbServerOnUploadFinished to True
+
+
+            
+                Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                    String sPath
+            
+                    // Rechazar archivos que no tengan extensión PDF
+                    If (Lowercase(Right(Trim(sFileName), 4)) <> ".pdf") Begin
+                        Function_Return ""
+                    End
+            
+                    // Obtener la ruta de Data del proyecto
+                    Get psDataPath of (phoWorkspace(ghoApplication)) to sPath
+            
+                    Move (sPath + "\blanco\" + sFileName) to sPath
+            
+                    Function_Return sPath
+                End_Function
+                
+                Procedure OnFileFinished String sFileName String sLocalPath
+                    Forward Send OnFileFinished sFileName sLocalPath
+                
+                    Send ShowInfoBox ("Archivo subido correctamente: " + sFileName)
+                End_Procedure
+            End_Object
+        End_Object
+        
+        Object oGrupoNegro is a cWebGroup
+            Set psCaption to "Carpeta Negro"
+            Set piColumnIndex to 6
+            Set piColumnSpan to 6
+            Set piColumnCount to 12
+            
+            Object oSubirNegro is a cWebFileUploadButton
+                Set psCaption to "Seleccionar PDF"
+                Set piColumnSpan to 12
+                Set psAccept to ".pdf,application/pdf"
+                Set phoDropZone to oGrupoNegro
+            
+                Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                    String sPath
+            
+                    If (Lowercase(Right(Trim(sFileName), 4)) <> ".pdf") Begin
+                        Function_Return ""
+                    End
+            
+                    Get psDataPath of (phoWorkspace(ghoApplication)) to sPath
+                    Move (sPath + "\negro\" + sFileName) to sPath
+            
+                    Function_Return sPath
+                End_Function
+            End_Object
+        End_Object
+
+    End_Object
+
+End_Object
